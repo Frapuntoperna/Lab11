@@ -1,5 +1,6 @@
 import networkx as nx
 from database.dao import DAO
+from model.stazione import Stazione
 
 
 class Model:
@@ -14,6 +15,29 @@ class Model:
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
         # TODO
+        dao = DAO()
+        lista_collegamenti = []
+        self.G.clear()
+
+        for collegamento in dao.get_collegamenti():
+            nuovo_collegamento=[]
+            for stazione_1 in dao.get_stazioni():
+                if stazione_1.id == collegamento[0]:
+                    nuovo_collegamento.append(stazione_1)
+
+            for stazione_2 in dao.get_stazioni():
+                if stazione_2.id == collegamento[1]:
+                    nuovo_collegamento.append(stazione_2)
+
+                nuovo_collegamento.append()
+
+
+        for collegamento_di_alessandro_toso in lista_collegamenti:
+            if collegamento_di_alessandro_toso[2] < year:
+                self.G.add_edge(collegamento_di_alessandro_toso[0], collegamento_di_alessandro_toso[1])
+
+
+        return self.G
 
     def get_nodes(self):
         """
@@ -21,6 +45,16 @@ class Model:
         :return: lista delle stazioni presenti nel grafo.
         """
         # TODO
+        dao = DAO()
+        lista_stazioni_presenti = []
+        for id_stazione in self.G.nodes:
+            for stazione in dao.get_stazioni():
+                if stazione.id == id_stazione:
+                    lista_stazioni_presenti.append(stazione)
+
+        #print(lista_stazioni_presenti)
+
+        return lista_stazioni_presenti
 
     def get_num_neighbors(self, node):
         """
@@ -29,6 +63,11 @@ class Model:
         :return: numero di vicini diretti del nodo indicato
         """
         # TODO
+        vicini = 0
+        for vicini in self.G.neighbors(node):
+            vicini+=1
+
+        return vicini
 
     def get_num_connected_components(self):
         """
@@ -36,6 +75,8 @@ class Model:
         :return: numero di componenti connesse
         """
         # TODO
+        numero_componenti=nx.number_connected_components(self.G)
+        return numero_componenti
 
     def get_reachable(self, start):
         """
@@ -55,3 +96,5 @@ class Model:
         """
 
         # TODO
+        a = self.get_reachable(start)
+        print(a)
