@@ -16,26 +16,19 @@ class Model:
         """
         # TODO
         dao = DAO()
-        lista_collegamenti = []
+
         self.G.clear()
 
         for collegamento in dao.get_collegamenti():
-            nuovo_collegamento=[]
-            for stazione_1 in dao.get_stazioni():
-                if stazione_1.id == collegamento[0]:
-                    nuovo_collegamento.append(stazione_1)
+            if collegamento[2] <= year:
+                for stazione in dao.get_stazioni():
+                    if collegamento[0] == stazione.id:
+                        collegamento[0] = stazione
 
-            for stazione_2 in dao.get_stazioni():
-                if stazione_2.id == collegamento[1]:
-                    nuovo_collegamento.append(stazione_2)
+                    if collegamento[1] == stazione.id:
+                        collegamento[1] = stazione
 
-                nuovo_collegamento.append()
-
-
-        for collegamento_di_alessandro_toso in lista_collegamenti:
-            if collegamento_di_alessandro_toso[2] < year:
-                self.G.add_edge(collegamento_di_alessandro_toso[0], collegamento_di_alessandro_toso[1])
-
+                self.G.add_edge(collegamento[0], collegamento[1])
 
         return self.G
 
@@ -45,16 +38,12 @@ class Model:
         :return: lista delle stazioni presenti nel grafo.
         """
         # TODO
-        dao = DAO()
         lista_stazioni_presenti = []
-        for id_stazione in self.G.nodes:
-            for stazione in dao.get_stazioni():
-                if stazione.id == id_stazione:
-                    lista_stazioni_presenti.append(stazione)
+        for stazione in self.G.nodes:
+            lista_stazioni_presenti.append(stazione)
 
-        #print(lista_stazioni_presenti)
+        return sorted(lista_stazioni_presenti, key = lambda stazione:stazione.id )
 
-        return lista_stazioni_presenti
 
     def get_num_neighbors(self, node):
         """
@@ -64,10 +53,10 @@ class Model:
         """
         # TODO
         vicini = 0
-        for vicini in self.G.neighbors(node):
-            vicini+=1
+        vicini = [n for n in self.G.neighbors(node)]
+        #albero = nx.dfs_tree(self.G, node)
 
-        return vicini
+        return len(vicini)
 
     def get_num_connected_components(self):
         """
@@ -96,5 +85,19 @@ class Model:
         """
 
         # TODO
-        a = self.get_reachable(start)
-        print(a)
+
+        albero = nx.dfs_tree(self.G, start)
+
+        print(albero.nodes)
+        lista=[]
+        albero = sorted(albero, key=lambda nodo:nodo.id)
+        ## ALESSANDRO TOSO HA DETTO DI LASCIARLO PER DIMOSTRARE ALL'ILLUSTRE PROFESSORE FABRIZI LAMEBRTA
+        ## CHE LE NOSTRE PICCOLE TESTOLINE CHE SEMBRANO DEGLI INSULTI ALLA PSICANALISI PER QUANTO INGORANTI
+        ## E STUPIDE SONO RIUSCITE A PARTORIRE DUE METODOLOGIE PER CONCLUDERE L'ESERCIZIO, ENTRAMBI VALIDE!!!
+        for nodo in albero:
+            lista.append(nodo)
+
+        #lista.pop(0)
+        albero.pop(0)
+
+        return albero
